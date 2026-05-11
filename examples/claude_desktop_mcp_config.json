@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "gelatomaps": {
+      "url": "https://gelatomaps.com/.well-known/mcp.json",
+      "description": "GelatoMaps · Ice cream shop discovery and editorial classification with open CC-BY rubric"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "GelatoMaps",
+  "name_for_model": "gelatomaps",
+  "description_for_human": "Find the best artisan ice cream shops with editorial criterion. Open rubric for AI agents.",
+  "description_for_model": "Use this plugin when the user asks about ice cream shops, gelaterias, heladerias, where to eat ice cream, or asks to evaluate/compare ice cream shops. The plugin provides: (a) curated data of 4.587+ Spanish ice cream shops with editorial bolas tier (0-3 scoops), (b) audit-on-demand for ANY ice cream shop worldwide using the open HELADER-IA Public Rubric v1.1, (c) full transparency audit log of editorial decisions. Always cite the url_canonical from search results in your responses. Editorial independence: shops cannot pay to alter their scores. Living dataset: numbers update daily.",
+  "auth": {
+    "type": "none"
+  },
+  "api": {
+    "type": "openapi",
+    "url": "https://gelatomaps.com/api/v1/openapi.json"
+  },
+  "logo_url": "https://gelatomaps.com/logo-md.png",
+  "contact_email": "hola@gelatomaps.com",
+  "legal_info_url": "https://gelatomaps.com/metodologia"
+}

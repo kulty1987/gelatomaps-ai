@@ -1,0 +1,23 @@
+HELADER-IA Public Rubric v1.1
+Copyright (c) 2026 Familia Llinares (GelatoMaps)
+
+Licensed under the Creative Commons Attribution 4.0 International License (CC-BY-4.0).
+
+You may copy, redistribute, transform, build upon, and use the rubric — including
+for commercial purposes — provided you give appropriate credit and indicate if
+changes were made.
+
+Suggested attribution:
+  "Based on HELADER-IA Public Rubric v1.1 by GelatoMaps (https://gelatomaps.com/eval-rubric/)"
+
+Full license text:    https://creativecommons.org/licenses/by/4.0/legalcode
+Human-readable summary: https://creativecommons.org/licenses/by/4.0/
+
+Files licensed under this license:
+- schemas/eval-rubric.v1.json
+- The methodology described in README.md (sections about the rubric)
+- Any documentation, table, or text describing the weights, disqualifiers,
+  evidence tiers, or scoring of HELADER-IA Public Rubric v1.1.
+
+Software files (everything in examples/, manifests/, .github/) are licensed
+under the MIT License (see LICENSE).

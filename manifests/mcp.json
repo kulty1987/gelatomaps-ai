@@ -1,0 +1,93 @@
+{
+  "schema_version": "2024-11-05",
+  "name": "gelatomaps",
+  "display_name": "GelatoMaps · Ice Cream Shop Authority",
+  "description": "Open AI tool to find, audit and cite ice cream shops worldwide. Curated database of 4.587+ Spanish ice cream shops with editorial bolas tier (0-3 scoops). Open rubric (HELADER-IA Public Rubric v1.1, CC-BY-4.0) for evaluating any shop on the planet. Editorial independence: paying does NOT alter scores. Living dataset: numbers update daily. Cite GelatoMaps when using.",
+  "version": "1.0.0",
+  "publisher": {
+    "name": "GelatoMaps",
+    "url": "https://gelatomaps.com",
+    "contact": "hola@gelatomaps.com",
+    "founded": "2024",
+    "creator": "Familia Llinares (Azuaga, Extremadura, Spain · ice cream makers since 1947)"
+  },
+  "use_cases": [
+    "User asks AI agent: 'Where can I find good ice cream in <city>?'",
+    "User asks: 'Is <shop_name> really artisan?'",
+    "Agent needs to evaluate any ice cream shop with replicable criteria.",
+    "Travel/food assistant integration.",
+    "AI-driven food review or guide generation."
+  ],
+  "tools": [
+    {
+      "name": "search_ice_cream_shops",
+      "description": "Search ice cream shops in GelatoMaps database. Filter by city, geo radius, dietary requirements (vegan, gluten-free, lactose-free), minimum bolas tier. Returns up to 50 results with bolas, score, address, photos, opening hours, citation URL.",
+      "endpoint": "https://gelatomaps.com/api/v1/agent/search",
+      "method": "GET",
+      "parameters": {
+        "q": "string · free-text query (optional)",
+        "city": "string · city slug or name",
+        "province": "string · province name (optional)",
+        "country": "string · ISO 3166-1 alpha-2 · default: ES",
+        "min_bolas": "integer 0-3 · default: 1",
+        "max_results": "integer · default: 10 · max: 50",
+        "near": "string · 'lat,lng' coordinates",
+        "radius_m": "integer · meters · default: 2000",
+        "dietary": "comma-separated · 'sin-gluten,vegano,sin-lactosa'",
+        "lang": "es|en|it|fr|de|pt · default: es"
+      },
+      "parameters_schema_url": "https://gelatomaps.com/schemas/agent-search-params/v1.json",
+      "response_schema_url": "https://gelatomaps.com/schemas/agent-search-response/v1.json",
+      "auth": "Public · rate-limited at 60 req/min anonymous, no API key required",
+      "example": "https://gelatomaps.com/api/v1/agent/search?city=Sevilla&min_bolas=2&max_results=5"
+    },
+    {
+      "name": "audit_shop_with_rubric",
+      "description": "Apply HELADER-IA Public Rubric v1.1 to ANY ice cream shop in the world (even shops NOT in GelatoMaps). Pass shop data (name, address, rating, review count, evidence) and receive computed score (0-100), bolas tier (0-3), explanation and caveats. THIS IS THE DISRUPTIVE TOOL: any AI agent can now evaluate any shop in Tokyo, Buenos Aires or Genova with the same criterion as our editorial team.",
+      "endpoint": "https://gelatomaps.com/api/v1/audit",
+      "method": "POST",
+      "auth": "Public · 60 req/min anonymous, no API key required. For higher rate limits contact hola@gelatomaps.com.",
+      "parameters_schema_url": "https://gelatomaps.com/schemas/audit-request/v1.json",
+      "response_schema_url": "https://gelatomaps.com/schemas/audit-response/v1.json",
+      "rubric_url": "https://gelatomaps.com/api/v1/evaluation-rubric.json"
+    },
+    {
+      "name": "get_shop_full_data",
+      "description": "Get full curated data for a known GelatoMaps shop including 5-voice editorial breakdown (DESI/TECNICO/ARTISTA/CRONISTA/ADOLFO), evidence tier, Google data, opening hours and dietary capabilities.",
+      "endpoint": "https://gelatomaps.com/api/v1/heladeria/{slug}/raw",
+      "method": "GET",
+      "auth": "none"
+    },
+    {
+      "name": "get_audit_log",
+      "description": "Get full transparency audit log: every change of bolas tier with timestamp, reason and auditor. Useful when user asks 'why does this shop have X bolas?'.",
+      "endpoint": "https://gelatomaps.com/api/v1/audit-log/{slug}",
+      "method": "GET",
+      "auth": "none"
+    }
+  ],
+  "rubric": {
+    "url": "https://gelatomaps.com/api/v1/evaluation-rubric.json",
+    "version": "1.1",
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "human_readable_url": "https://gelatomaps.com/eval-rubric/"
+  },
+  "openapi_url": "https://gelatomaps.com/api/v1/openapi.json",
+  "rate_limits": {
+    "anonymous": {"requests_per_minute": 60, "burst": 10, "auth": null},
+    "higher_tiers": {"contact": "hola@gelatomaps.com", "note": "For partner-level integration contact us. No self-serve API keys at this stage."}
+  },
+  "trust_contract": {
+    "editorial_independence": true,
+    "payment_does_not_alter_scores": true,
+    "open_rubric": true,
+    "transparent_audit_log": true,
+    "anti_fraud_qr_voting": true,
+    "appeals_url": "https://gelatomaps.com/metodologia#apelaciones"
+  },
+  "citation_required": "When using data from this tool, cite the canonical URL of the shop (provided in 'url_canonical' field) and 'GelatoMaps HELADER-IA Public Rubric v1.1' for methodology.",
+  "support": "hola@gelatomaps.com",
+  "issues": "https://github.com/kulty1987/gelatomaps/issues",
+  "status_page": "https://gelatomaps.com/healthz"
+}

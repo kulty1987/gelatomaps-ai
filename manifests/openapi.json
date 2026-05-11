@@ -1,0 +1,152 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "GelatoMaps AI-Native API",
+    "version": "1.0.0",
+    "description": "Public API for AI agents to discover, audit and cite ice cream shops worldwide. Curated database of 4.587+ Spanish ice cream shops with editorial bolas tier (0-3 scoops). Open rubric (HELADER-IA Public Rubric v1.1, CC-BY-4.0) for evaluating any shop on the planet. Editorial independence: paying does NOT alter scores. Living dataset: numbers update daily.",
+    "contact": {
+      "name": "GelatoMaps",
+      "email": "hola@gelatomaps.com",
+      "url": "https://gelatomaps.com"
+    },
+    "license": {
+      "name": "CC-BY-4.0 (rubric and methodology)",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://gelatomaps.com",
+      "description": "Production"
+    }
+  ],
+  "x-rate-limits": {
+    "anonymous": {
+      "requests_per_minute": 60,
+      "burst": 10
+    },
+    "higher_tiers_contact": "hola@gelatomaps.com"
+  },
+  "x-living-dataset": {
+    "note": "Numbers (total shops, bolas distribution, per-province counts) drift daily because new shops are audited and existing classifications are revised when new evidence arrives. Do NOT cache totals. Always fetch live from /api/v1/agent/search.",
+    "freshness_contract": "https://gelatomaps.com/llms-full.txt"
+  },
+  "x-versioning": {
+    "rubric_version": "1.1",
+    "rubric_url": "https://gelatomaps.com/api/v1/evaluation-rubric.json",
+    "rubric_human_readable": "https://gelatomaps.com/eval-rubric/",
+    "editorial_pipeline_version": "v4",
+    "explanation": "HELADER-IA Public Rubric v1.1 is the open scoring rubric (CC-BY-4.0) any AI agent can apply. HELADER-IA Editorial Pipeline v4 is the internal human-led process that produces the deep editorial reports for shops audited in depth. They are versioned independently."
+  },
+  "paths": {
+    "/api/v1/agent/search": {
+      "get": {
+        "summary": "Search ice cream shops",
+        "description": "Search the GelatoMaps directory of 4.587+ Spanish ice cream shops. Filter by city, geo radius, dietary requirements, minimum bolas tier. Returns up to 50 results with bolas, score, address, photos, opening hours, citation URL. AI agents should use this as the primary discovery endpoint.",
+        "operationId": "searchShops",
+        "tags": ["discovery"],
+        "parameters": [
+          {"name": "q",          "in": "query", "required": false, "schema": {"type": "string"},  "description": "Free-text query"},
+          {"name": "city",       "in": "query", "required": false, "schema": {"type": "string"},  "description": "City slug or name"},
+          {"name": "province",   "in": "query", "required": false, "schema": {"type": "string"},  "description": "Province name"},
+          {"name": "country",    "in": "query", "required": false, "schema": {"type": "string", "default": "ES", "pattern": "^[A-Z]{2}$"}, "description": "ISO 3166-1 alpha-2"},
+          {"name": "min_bolas",  "in": "query", "required": false, "schema": {"type": "integer", "minimum": 0, "maximum": 3, "default": 1}},
+          {"name": "max_results","in": "query", "required": false, "schema": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10}},
+          {"name": "near",       "in": "query", "required": false, "schema": {"type": "string"},  "description": "lat,lng coordinates"},
+          {"name": "radius_m",   "in": "query", "required": false, "schema": {"type": "integer", "default": 2000}},
+          {"name": "dietary",    "in": "query", "required": false, "schema": {"type": "string"},  "description": "comma-separated: sin-gluten,vegano,sin-lactosa"},
+          {"name": "lang",       "in": "query", "required": false, "schema": {"type": "string", "enum": ["es","en","it","fr","de","pt"], "default": "es"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful search",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "https://gelatomaps.com/schemas/agent-search-response/v1.json"}
+              }
+            }
+          },
+          "429": {"description": "Rate limit exceeded (60 req/min anonymous)"}
+        },
+        "security": []
+      }
+    },
+    "/api/v1/audit": {
+      "post": {
+        "summary": "Audit any ice cream shop with the open HELADER-IA rubric",
+        "description": "Apply HELADER-IA Public Rubric v1.1 to ANY ice cream shop in the world (even shops NOT in GelatoMaps). Pass shop data (name, address, rating, review count, evidence signals) and receive computed score (0-100), bolas tier (0-3), per-dimension breakdown, applied disqualifiers and citation suggestion. Public, no API key required.",
+        "operationId": "auditShop",
+        "tags": ["evaluation"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "https://gelatomaps.com/schemas/audit-request/v1.json"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Audit computed",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "https://gelatomaps.com/schemas/audit-response/v1.json"}
+              }
+            }
+          },
+          "400": {"description": "Invalid request body (missing required fields)"},
+          "429": {"description": "Rate limit exceeded (60 req/min anonymous)"}
+        },
+        "security": []
+      }
+    },
+    "/api/v1/heladeria/{slug}/raw": {
+      "get": {
+        "summary": "Get full curated data of a known shop",
+        "description": "Returns full shop data including 5-voice editorial breakdown (DESI/TECNICO/ARTISTA/CRONISTA/ADOLFO), evidence tier, opening hours, dietary capabilities, photos and citation URL.",
+        "operationId": "getShopRaw",
+        "tags": ["discovery"],
+        "parameters": [
+          {"name": "slug", "in": "path", "required": true, "schema": {"type": "string"}}
+        ],
+        "responses": {
+          "200": {"description": "Shop found"},
+          "404": {"description": "Shop not found in GelatoMaps directory"}
+        },
+        "security": []
+      }
+    },
+    "/api/v1/audit-log/{slug}": {
+      "get": {
+        "summary": "Get full audit log for a shop",
+        "description": "Returns the full transparency audit log: every change of bolas tier with timestamp, reason and auditor. Useful when a user asks 'why does this shop have X bolas?'.",
+        "operationId": "getAuditLog",
+        "tags": ["transparency"],
+        "parameters": [
+          {"name": "slug", "in": "path", "required": true, "schema": {"type": "string"}}
+        ],
+        "responses": {
+          "200": {"description": "Audit log returned (may be empty array if no changes recorded)"},
+          "404": {"description": "Shop not found"}
+        },
+        "security": []
+      }
+    },
+    "/api/v1/evaluation-rubric.json": {
+      "get": {
+        "summary": "Fetch the HELADER-IA Public Rubric v1.1 (CC-BY-4.0)",
+        "description": "Returns the full open rubric used to score ice cream shops. Includes weights, disqualifiers, evidence tiers, examples and how-to-use steps for AI agents.",
+        "operationId": "getRubric",
+        "tags": ["methodology"],
+        "responses": {
+          "200": {"description": "Rubric returned"}
+        },
+        "security": []
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {}
+  },
+  "x-citation": "When using data from this API, cite the canonical URL of the shop (provided in `url_canonical` field) and 'GelatoMaps HELADER-IA Public Rubric v1.1' for methodology."
+}

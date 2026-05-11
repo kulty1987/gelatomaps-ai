@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gelatomaps.com/schemas/agent-search-response/v1.json",
+  "title": "GelatoMaps Agent Search Response v1",
+  "type": "object",
+  "required": ["version", "rubric_version", "results_count", "results"],
+  "properties": {
+    "version":         {"const": "1"},
+    "query":           {"type": "object"},
+    "rubric_url":      {"type": "string", "format": "uri"},
+    "rubric_version":  {"type": "string"},
+    "results_count":   {"type": "integer", "minimum": 0},
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["shop_id", "name", "city", "country", "bolas", "url_canonical", "cite_as"],
+        "properties": {
+          "shop_id":              {"type": "string"},
+          "slug":                 {"type": "string"},
+          "name":                 {"type": "string"},
+          "city":                 {"type": "string"},
+          "province":             {"type": "string"},
+          "country":              {"type": "string", "pattern": "^[A-Z]{2}$"},
+          "address":              {"type": "string"},
+          "lat":                  {"type": "number"},
+          "lng":                  {"type": "number"},
+          "phone":                {"type": ["string", "null"]},
+          "website":              {"type": ["string", "null"], "format": "uri"},
+          "instagram":            {"type": ["string", "null"]},
+          "bolas":                {"type": "integer", "minimum": 0, "maximum": 3},
+          "score":                {"type": "integer", "minimum": 0, "maximum": 100},
+          "tier_label":           {"type": "string"},
+          "evidence_level":       {"type": "integer", "minimum": 0, "maximum": 3},
+          "specialties":          {"type": "array", "items": {"type": "string"}},
+          "opening_hours_today":  {"type": ["string", "null"]},
+          "open_now":             {"type": ["boolean", "null"]},
+          "url_canonical":        {"type": "string", "format": "uri"},
+          "url_audit_log":        {"type": "string", "format": "uri"},
+          "url_5_voices_report":  {"type": ["string", "null"], "format": "uri"},
+          "image":                {"type": ["string", "null"], "format": "uri"},
+          "data_freshness":       {"type": "string", "format": "date-time"},
+          "cite_as":              {"type": "string"}
+        }
+      }
+    },
+    "next_steps_for_agent": {"type": "array", "items": {"type": "string"}},
+    "rate_limit": {
+      "type": "object",
+      "properties": {
+        "remaining":         {"type": "integer"},
+        "reset_in_seconds":  {"type": "integer"},
+        "tier":              {"enum": ["anonymous", "developer", "partner"]}
+      }
+    }
+  }
+}

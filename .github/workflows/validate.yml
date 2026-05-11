@@ -1,0 +1,28 @@
+name: Validate JSON schemas and manifests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON files
+        run: |
+          for f in $(find schemas/ manifests/ -name '*.json'); do
+            echo "Validating $f..."
+            python3 -c "import json; json.load(open('$f'))"
+          done
+      - name: Verify rubric weights sum to 1.0
+        run: |
+          python3 -c "
+          import json
+          r = json.load(open('schemas/eval-rubric.v1.json'))
+          weights = r['weights']
+          total = sum(w['weight'] for w in weights.values())
+          assert abs(total - 1.0) < 0.001, f'Weights sum to {total}, expected 1.0'
+          print(f'Weights OK: sum = {total}')
+          "

@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "gelatomaps": {
+      "url": "https://gelatomaps.com/.well-known/mcp.json"
+    }
+  }
+}

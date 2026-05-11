@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gelatomaps.com/schemas/audit-request/v1.json",
+  "title": "GelatoMaps Audit On-Demand Request v1",
+  "description": "Request body for POST /api/v1/audit",
+  "type": "object",
+  "required": ["shop"],
+  "properties": {
+    "shop": {
+      "type": "object",
+      "required": ["name", "country"],
+      "properties": {
+        "name":             {"type": "string", "minLength": 1, "maxLength": 200},
+        "google_place_id":  {"type": "string", "maxLength": 200},
+        "rating":           {"type": "number", "minimum": 0, "maximum": 5},
+        "review_count":     {"type": "integer", "minimum": 0},
+        "address":          {"type": "string", "maxLength": 300},
+        "city":             {"type": "string", "maxLength": 80},
+        "country":          {"type": "string", "pattern": "^[A-Z]{2}$"},
+        "description":      {"type": "string", "maxLength": 2000},
+        "photos_urls":      {"type": "array", "items": {"type": "string", "format": "uri"}, "maxItems": 20},
+        "is_franchise":     {"type": "boolean"},
+        "franchise_brand":  {"type": ["string", "null"]},
+        "primary_category": {"type": "string", "enum": ["ice_cream_shop", "gelateria", "bar_with_ice_cream", "restaurant", "cafe", "supermarket", "unknown"]},
+        "evidence_provided": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type":     {"type": "string", "enum": ["supplier_invoice", "workshop_video", "workshop_photo", "own_recipes", "certification", "other"]},
+              "supplier": {"type": "string"},
+              "url":      {"type": "string", "format": "uri"},
+              "notes":    {"type": "string", "maxLength": 500}
+            }
+          }
+        }
+      }
+    },
+    "rubric_version": {"type": "string", "default": "1.1"},
+    "lang": {"type": "string", "enum": ["es", "en"], "default": "es"}
+  },
+  "additionalProperties": false
+}

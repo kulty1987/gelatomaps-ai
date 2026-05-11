@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gelatomaps.com/schemas/audit-response/v1.json",
+  "title": "GelatoMaps Audit On-Demand Response v1",
+  "type": "object",
+  "required": ["version", "rubric_version_applied", "computed", "explanation", "caveats", "cite_as"],
+  "properties": {
+    "version":                   {"const": "1"},
+    "rubric_version_applied":    {"type": "string"},
+    "input_summary":             {"type": "object"},
+    "computed": {
+      "type": "object",
+      "required": ["raw_score", "final_score", "bolas", "tier_label"],
+      "properties": {
+        "score_breakdown": {
+          "type": "object",
+          "properties": {
+            "rating_score":    {"type": "number"},
+            "reviews_score":   {"type": "number"},
+            "artisanal_score": {"type": "number"},
+            "digital_score":   {"type": "number"},
+            "base_score":      {"type": "number"}
+          }
+        },
+        "raw_score":             {"type": "number", "minimum": 0, "maximum": 100},
+        "applied_disqualifiers": {"type": "array", "items": {"type": "string"}},
+        "final_score":           {"type": "integer", "minimum": 0, "maximum": 100},
+        "bolas":                 {"type": "integer", "minimum": 0, "maximum": 3},
+        "tier_label":            {"type": "string"}
+      }
+    },
+    "explanation":  {"type": "string"},
+    "caveats":      {"type": "array", "items": {"type": "string"}},
+    "cite_as":      {"type": "string"},
+    "request_editorial_review_url": {"type": "string", "format": "uri"},
+    "computed_at":  {"type": "string", "format": "date-time"},
+    "rubric_url":   {"type": "string", "format": "uri"}
+  }
+}
